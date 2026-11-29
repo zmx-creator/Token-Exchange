@@ -1,0 +1,155 @@
+name: Fabric
+version: "1.0"
+
+mutual-tls: false
+
+caliper:
+  blockchain: fabric
+  command:
+    start: scripts/gen.sh;scripts/utils.sh up
+    end: scripts/utils.sh down
+
+info:
+  Version: 1.4.4
+  Size: 2 Orgs with 2 Peers each
+  Orderer: 6 PBFT Orderers
+  Distribution: Single Host
+  StateDB: GoLevelDB
+
+clients:
+  peer0.exchange.example.com:
+    client:
+      organization: ExchangeMSP
+      credentialStore:
+        path: /tmp/crypto/exchange.example.com
+        cryptoStore:
+          path: /tmp/crypto/exchange.example.com
+      clientPrivateKey:
+        path: crypto-config/peerOrganizations/exchange.example.com/users/Admin@exchange.example.com/msp/keystore/key.pem
+      clientSignedCert:
+        path: crypto-config/peerOrganizations/exchange.example.com/users/Admin@exchange.example.com/msp/signcerts/Admin@exchange.example.com-cert.pem
+
+  peer0.lp.example.com:
+    client:
+      organization: LPMSP
+      credentialStore:
+        path: /tmp/crypto/lp.example.com
+        cryptoStore:
+          path: /tmp/crypto/lp.example.com
+      clientPrivateKey:
+        path: crypto-config/peerOrganizations/lp.example.com/users/Admin@lp.example.com/msp/keystore/key.pem
+      clientSignedCert:
+        path: crypto-config/peerOrganizations/lp.example.com/users/Admin@lp.example.com/msp/signcerts/Admin@lp.example.com-cert.pem
+
+channels:
+  mychannel:
+    configBinary: ./channel-artifacts/channel.tx
+    created: true
+    orderers:
+      - orderer0.example.com
+      - orderer1.example.com
+      - orderer2.example.com
+      - orderer3.example.com
+      - orderer4.example.com
+      - orderer5.example.com
+    peers:
+      peer0.exchange.example.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+      peer1.exchange.example.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+      peer0.lp.example.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+      peer1.lp.example.com:
+        endorsingPeer: true
+        chaincodeQuery: true
+        ledgerQuery: true
+        eventSource: true
+
+    chaincodes:
+    - id: DEXManage
+      version: "1.0"
+      contractID: DEXManage
+      language: golang
+      path: ../chaincode/dex
+      targetPeers:
+        - peer0.exchange.example.com
+        - peer0.lp.example.com
+    
+
+organizations:
+  ExchangeMSP:
+    mspid: ExchangeMSP
+    peers:
+      - peer0.exchange.example.com
+      - peer1.exchange.example.com
+    adminPrivateKey:
+      path: crypto-config/peerOrganizations/exchange.example.com/users/Admin@exchange.example.com/msp/keystore/key.pem
+    signedCert:
+      path: crypto-config/peerOrganizations/exchange.example.com/users/Admin@exchange.example.com/msp/signcerts/Admin@exchange.example.com-cert.pem
+
+  LPMSP:
+    mspid: LPMSP
+    peers:
+      - peer0.lp.example.com
+      - peer1.lp.example.com
+    adminPrivateKey:
+      path: crypto-config/peerOrganizations/lp.example.com/users/Admin@lp.example.com/msp/keystore/key.pem
+    signedCert:
+      path: crypto-config/peerOrganizations/lp.example.com/users/Admin@lp.example.com/msp/signcerts/Admin@lp.example.com-cert.pem
+
+orderers:
+  orderer0.example.com:
+    url: grpc://localhost:6050
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+  orderer1.example.com:
+    url: grpc://localhost:6051
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+  orderer2.example.com:
+    url: grpc://localhost:6052
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+  orderer3.example.com:
+    url: grpc://localhost:6053
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+  orderer4.example.com:
+    url: grpc://localhost:6054
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+  orderer5.example.com:
+    url: grpc://localhost:6055
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+
+peers:
+  peer0.exchange.example.com:
+    url: grpc://localhost:7051
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+      ssl-target-name-override: peer0.exchange.example.com
+  peer1.exchange.example.com:
+    url: grpc://localhost:7053
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+      ssl-target-name-override: peer1.exchange.example.com
+  peer0.lp.example.com:
+    url: grpc://localhost:7055
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+      ssl-target-name-override: peer0.lp.example.com
+  peer1.lp.example.com:
+    url: grpc://localhost:7057
+    grpcOptions:
+      grpc.keepalive_time_ms: 600000
+      ssl-target-name-override: peer1.lp.example.com

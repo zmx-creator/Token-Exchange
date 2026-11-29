@@ -1,0 +1,6 @@
+base_commit=7917a40ff6f694b34c971b1f8285de8b1ac39777 2019-11-13 Release fabric v1.4.4
+
+改动的跟踪文件:
+ M common/tools/configtxgen/encoder/encoder.go
+ M common/tools/configtxgen/localconfig/config.go
+ M orderer/common/server/main.go

@@ -1,0 +1,157 @@
+---
+Organizations:
+    - &OrdererOrg
+        Name: OrdererOrg
+        ID: OrdererMSP
+        MSPDir: crypto-config/ordererOrganizations/example.com/msp
+        Policies:
+            Readers:
+                Type: Signature
+                Rule: "OR('OrdererMSP.member')"
+            Writers:
+                Type: Signature
+                Rule: "OR('OrdererMSP.member')"
+            Admins:
+                Type: Signature
+                Rule: "OR('OrdererMSP.admin')"
+    
+    - &ExchangeOrg
+        Name: ExchangeMSP
+        ID: ExchangeMSP
+        MSPDir: crypto-config/peerOrganizations/exchange.example.com/msp
+        Policies:
+            Readers:
+                Type: Signature
+                Rule: "OR('ExchangeMSP.admin', 'ExchangeMSP.peer', 'ExchangeMSP.client')"
+            Writers:
+                Type: Signature
+                Rule: "OR('ExchangeMSP.admin', 'ExchangeMSP.client')"
+            Admins:
+                Type: Signature
+                Rule: "OR('ExchangeMSP.admin')"
+        AnchorPeers:
+            - Host: peer0.exchange.example.com
+              Port: 7051
+    
+    - &LPOrg
+        Name: LPMSP
+        ID: LPMSP
+        MSPDir: crypto-config/peerOrganizations/lp.example.com/msp
+        Policies:
+            Readers:
+                Type: Signature
+                Rule: "OR('LPMSP.admin', 'LPMSP.peer', 'LPMSP.client')"
+            Writers:
+                Type: Signature
+                Rule: "OR('LPMSP.admin', 'LPMSP.client')"
+            Admins:
+                Type: Signature
+                Rule: "OR('LPMSP.admin')"
+        AnchorPeers:
+            - Host: peer0.lp.example.com
+              Port: 7055
+
+Capabilities:
+    Channel: &ChannelCapabilities
+        V1_4_3: true
+        V1_3: false
+        V1_1: false
+
+    Orderer: &OrdererCapabilities
+        V1_4_2: true
+        V1_1: false
+
+    Application: &ApplicationCapabilities
+        V1_4_2: true
+        V1_3: false
+        V1_2: false
+        V1_1: false
+
+Application: &ApplicationDefaults
+    Organizations:
+
+    Policies:
+        Readers:
+            Type: ImplicitMeta
+            Rule: "ANY Readers"
+        Writers:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+        Admins:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Admins"
+
+    Capabilities:
+        <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+    OrdererType: qba
+    Addresses:
+        - orderer0.example.com:6050
+        - orderer1.example.com:6051
+        - orderer2.example.com:6052
+        - orderer3.example.com:6053
+        - orderer4.example.com:6054
+        - orderer5.example.com:6055
+
+    BatchTimeout: 2s
+    BatchSize:
+        MaxMessageCount: 1000
+        AbsoluteMaxBytes: 256 MB
+        PreferredMaxBytes: 512 KB
+
+    Organizations:
+    Policies:
+        Readers:
+            Type: ImplicitMeta
+            Rule: "ANY Readers"
+        Writers:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+        Admins:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Admins"
+        BlockValidation:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+
+Channel: &ChannelDefaults
+    Policies:
+        Readers:
+            Type: ImplicitMeta
+            Rule: "ANY Readers"
+        Writers:
+            Type: ImplicitMeta
+            Rule: "ANY Writers"
+        Admins:
+            Type: ImplicitMeta
+            Rule: "MAJORITY Admins"
+
+    Capabilities:
+        <<: *ChannelCapabilities
+
+Profiles:
+    Genesis:
+        <<: *ChannelDefaults
+        Orderer:
+            <<: *OrdererDefaults
+            Organizations:
+                - *OrdererOrg
+            Capabilities:
+                <<: *OrdererCapabilities
+        Consortiums:
+            SampleConsortium:
+                Organizations:
+                    - *ExchangeOrg
+                    - *LPOrg
+    
+    Channel:
+        Consortium: SampleConsortium
+        <<: *ChannelDefaults
+        Application:
+            <<: *ApplicationDefaults
+            Organizations:
+                - *ExchangeOrg
+                - *LPOrg
+            Capabilities:
+                <<: *ApplicationCapabilities

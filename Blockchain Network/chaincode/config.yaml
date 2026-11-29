@@ -1,0 +1,91 @@
+test:
+  name: qba-network
+  description: qba-network
+  workers:
+    type: local
+    number: 1
+
+# preparation rounds
+
+  rounds:
+  - label: initToken
+    txNumber: 8
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 5
+    callback: ../chaincode/dex/callback/initToken.js
+
+  - label: initLiquidityPool
+    txNumber: 8
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 5
+    callback: ../chaincode/dex/callback/initLiquidityPool.js
+
+  - label: open
+    txNumber: 5000
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 100
+    callback: ../chaincode/dex/callback/open.js
+
+  - label: issueToken
+    txNumber: 5000
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 100
+    callback: ../chaincode/dex/callback/issueToken.js
+
+# measured rounds
+
+  - label: buyTokenA
+    txNumber: 400
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 300
+    callback: ../chaincode/dex/callback/buyTokenA.js
+
+  - label: stake
+    txNumber: 400
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 300
+    callback: ../chaincode/dex/callback/stake.js
+
+  - label: unstake
+    txNumber: 400
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 300
+    callback: ../chaincode/dex/callback/unstake.js
+
+  - label: searchTransactions
+    txNumber: 1000
+    rateControl:
+      type: fixed-rate
+      opts:
+        tps: 100
+    callback: ../chaincode/dex/callback/searchTransactions.js
+
+monitor:
+  interval: 1
+  type:
+    - docker
+  docker:
+    containers:
+    - peer0.exchange.example.com
+    - peer1.exchange.example.com
+    - peer0.lp.example.com
+    - peer1.lp.example.com
+    - orderer0.example.com
+    - orderer1.example.com
+    - orderer2.example.com
+    - orderer3.example.com
+    - orderer4.example.com
